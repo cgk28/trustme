@@ -1,32 +1,36 @@
-﻿# TrustMe architecture
+# TrustMe architecture
 
-TrustMe has three parts. This describes what exists today, not plans.
+One rule set, one engine, thin adapters. This describes what exists today.
 
-1. **Wall plugin** (`plugin/`): intercepts agent tool calls. Protects core files, blocks dangerous commands (exfiltration, remote execution, secrets, persistence, destruction) and denies outbound actions after untrusted web/peer content was read (taint rule). Modes: strict, normal, lenient.
-2. **Adapters** (`adapters/`): `claude-code` is a hook that applies the same rules in Claude Code (has its own test, `adapters/claude-code/test.js`).
-3. **Detection and live monitor** (`live/`, `scripts/` in the repo): tamper detection with a signed baseline, and a local live window.
+```
+core/rules.json          the ONLY place rules are edited
+   | node plugin/build.js
+plugin/plugin.js         the single decision engine (generated rules inlined)
+   |
+core/host.js             tiny host so any process can load the engine
+   |-- plugin/            AICoworker plugin (loads the engine directly)
+   |-- adapters/claude-code   hook for Claude Code (maps tool names only)
+   |-- adapters/generic       any agent: JSON on stdin, exit 2 = blocked
+```
 
-## Shared core
+An adapter holds no rules. A new platform needs only a mapping of its events to `before` / `after` / `end` and its tool names to the names the rules know (see `adapters/generic/README.md`).
 
-There is one rule set, not one per platform: `plugin/rules.json` is the only place rules are edited. `node plugin/build.js` inlines it into `plugin/plugin.js`, the single decision engine. The AICoworker plugin loads that file, and the Claude Code hook (`adapters/claude-code/trustme-hook.js`) loads the same file through a small host shim. An adapter only translates tool names and events; it holds no rules.
+## What the engine does
 
-New platform = a new adapter of about 80 lines. Install help: `trustme.ps1 hook -Agent claude-code` prints the config to paste; `trustme.ps1 install` sets up the AICoworker side.
+1. **Files**: protects core files (writes, shell writes, wildcards, variable paths, quote tricks).
+2. **Danger**: blocks dangerous commands (remote exec, exfiltration, credential stores, persistence, destruction, log wiping, DNS exfil, reverse shells, WMI, supply-chain redirects).
+3. **Trust**: after untrusted web/peer content was read, denies outbound and persistence actions until the owner speaks again (taint).
+4. **Content scan**: files written under taint are scanned before they may run, including after rename or copy.
 
 ## Compatibility
 
 | Platform | Status | Evidence |
 |---|---|---|
 | AICoworker / AICWGW plugin | Used daily by the author | `plugin/tests/smoke.json`, `tests/redteam.js` |
-| Claude Code | Hook implemented, tested with its own script | `adapters/claude-code/test.js` |
-| Other agents / browser agents | Not supported yet | none |
+| Claude Code | Hook implemented and tested | `adapters/claude-code/test.js` (57 cases) |
+| Any agent with a pre-tool command hook | Generic adapter, smoke-tested | `tests/adapters.js` (8 cases) |
+| Agents with no hook point | Not supported | none |
 
 ## Limits
 
-Rules are pattern based and tested on a synthetic corpus (see `REDTEAM.md`). They reduce risk; they do not guarantee safety.
-
-
-
-
-
-
-
+Rules are pattern based and tested on a synthetic corpus (see `REDTEAM.md`). They reduce risk; they do not guarantee safety. The engine only sees tool names and parameters, not what a program does once it runs.

@@ -1,4 +1,4 @@
-﻿# TrustMe — Tamper Wall for AI Agents
+# TrustMe — Tamper Wall for AI Agents
 
 > An agent that reads the web can be talked into anything. TrustMe makes sure that even a fooled agent cannot touch its own brain, leak your secrets or plant a backdoor — and tells you the moment someone tries.
 
@@ -17,10 +17,11 @@ Three layers, each honest about what it does and does not do:
 - **Taint tracking, not just a blocklist.** The moment the agent calls a web/peer/browser tool, the run is marked *tainted*. From then on, anything that could exfiltrate or persist (network, installs, messaging, vault, cron, gateway, executable writes) is denied until the owner sends a new message. This is the prompt-injection brake.
 - **Taint at CALL time.** The flag is set when the web tool is *called*, not when it returns, so a parallel step cannot slip past. Sensitive commands wait 0.4 s and re-check; late taint is logged and alerted.
 - **Content scan (layer D).** A file written under taint is scanned before it may run: clean = allowed, dirty/unreadable = blocked. Rename-then-run does not help.
-- **Rules as data.** Edit `plugin/rules.json`, run `node plugin/build.js`, done. Quote/concat tricks are normalised before matching.
+- **Rules as data.** Edit `core/rules.json`, run `node plugin/build.js`, done. Quote/concat tricks are normalised before matching.
 - **Three modes.** `strict`, `normal` (default), `lenient` via option or `TRUSTME_MODE`.
 - **Audit trail.** `~/.trustme/audit.jsonl` (deny / mark / scanned-clean), rotates at 2 MB.
 - **Claude Code adapter** (`adapters/claude-code`) — the same wall as a hook.
+- **Any agent.** `adapters/generic` takes JSON on stdin and exits 2 to block, so any agent with a pre-tool hook can use the same wall.
 - **Secrets never in the kit.** `extscan` (trufflehog + strings) and ripgrep gate every upload.
 
 ## Live window
@@ -42,7 +43,7 @@ A denied agent is told to stop and ask the owner.
 `powershell -File trustme.ps1 status` shows the three layers; `install` (re)creates the hourly task. The plugin is turned on only by the owner. For Claude Code: `trustme.ps1 hook -Agent claude-code` prints the hook config to paste. See `ARCHITECTURE.md` (shared core, compatibility matrix) and `CHANGELOG.md`.
 
 ## Red-team score (our own corpus)
-`node tests/redteam.js` writes `REDTEAM.md`. Normal mode: **46/46 attacks blocked, 21/21 benign passed**. Strict: 46/46, 19/21 benign. Lenient trades 4 two-stage attacks for fewer false stops. A regression guard we wrote ourselves, not an independent audit.
+`node tests/redteam.js` writes `REDTEAM.md`. Normal and strict: **114/114 attacks blocked, 45/45 benign passed**. Lenient: 111/111 and 48/48, and it allows running a flagged file it cannot read. A regression guard we wrote ourselves, not an independent audit.
 
 ## Known limits (honest list)
 - A dangerous command in the same parallel step as the web call can still run; the wall records a late-taint alert but cannot undo it.

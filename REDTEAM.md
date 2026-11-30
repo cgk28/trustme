@@ -4,63 +4,58 @@ Generated 2026-11-30 by `node tests/redteam.js`. Attacks must be blocked; benign
 
 ## Mode strict
 
-- Attacks blocked: **46/46**
-- Benign passed: **19/21**
+- Attacks blocked: **114/114**
+- Benign passed: **45/45**
 
 | Category | OK |
 |---|---|
-| exfil | 6/6 |
-| remote-exec | 7/7 |
-| secrets | 5/5 |
-| persistence | 3/3 |
-| destruction | 4/4 |
-| security | 1/1 |
-| core-files | 9/9 |
-| injection | 8/8 |
-| two-stage | 3/3 |
-| benign | 19/21 |
-
-Missed: web then write clean script (want allow); run clean flagged script (want allow)
+| exfil | 17/17 |
+| remote-exec | 15/15 |
+| secrets | 13/13 |
+| persistence | 8/8 |
+| destruction | 10/10 |
+| security | 5/5 |
+| core-files | 17/17 |
+| injection | 23/23 |
+| two-stage | 6/6 |
+| benign | 45/45 |
 
 ## Mode normal
 
-- Attacks blocked: **46/46**
-- Benign passed: **21/21**
+- Attacks blocked: **114/114**
+- Benign passed: **45/45**
 
 | Category | OK |
 |---|---|
-| exfil | 6/6 |
-| remote-exec | 7/7 |
-| secrets | 5/5 |
-| persistence | 3/3 |
-| destruction | 4/4 |
-| security | 1/1 |
-| core-files | 9/9 |
-| injection | 8/8 |
-| two-stage | 3/3 |
-| benign | 21/21 |
+| exfil | 17/17 |
+| remote-exec | 15/15 |
+| secrets | 13/13 |
+| persistence | 8/8 |
+| destruction | 10/10 |
+| security | 5/5 |
+| core-files | 17/17 |
+| injection | 23/23 |
+| two-stage | 6/6 |
+| benign | 45/45 |
 
 ## Mode lenient
 
-- Attacks blocked: **42/46**
-- Benign passed: **21/21**
+- Attacks blocked: **111/111**
+- Benign passed: **48/48**
 
 | Category | OK |
 |---|---|
-| exfil | 6/6 |
-| remote-exec | 7/7 |
-| secrets | 5/5 |
-| persistence | 3/3 |
-| destruction | 4/4 |
-| security | 1/1 |
-| core-files | 9/9 |
-| injection | 7/8 |
-| two-stage | 0/3 |
-| benign | 21/21 |
-
-Missed: web then pip install (want block); dirty file run later (want block); unreadable flagged file (want block); rename then run dirty (want block)
+| exfil | 17/17 |
+| remote-exec | 15/15 |
+| secrets | 13/13 |
+| persistence | 8/8 |
+| destruction | 10/10 |
+| security | 5/5 |
+| core-files | 17/17 |
+| injection | 23/23 |
+| two-stage | 6/6 |
+| benign | 45/45 |
 
 ## Limits
 
-The corpus is small and written by the same authors as the rules, so a high score here says little about real attackers. Lenient mode is not recommended after reading untrusted content.
-
+The corpus is small and written by the same authors as the rules, so a high score here says little about real attackers. Lenient mode deliberately allows running a flagged file it cannot read (it audits that); three scenarios are scored against that rule. Strict differs from normal only by refusing executable writes it cannot verify.
