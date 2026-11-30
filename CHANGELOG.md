@@ -4,7 +4,7 @@
 - **Shared core made real**: `core/rules.json` (rules) and `core/host.js` (host shim). Adapters now only map events; the # Changelog
 
 ## v0.7 (2026-11-30)
-- Shared core made explicit: one rule file (`plugin/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
+- Shared core made explicit: one rule file (`core/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
 - New `trustme.ps1 hook -Agent claude-code`: prints the hook config with the right path (writes nothing).
 - Honest compatibility matrix in `ARCHITECTURE.md`: only platforms with a test are listed as supported.
 - `REDTEAM.md` re-run and given a Limits section (own corpus, not an independent audit).
@@ -23,7 +23,7 @@ Live window, optional Telegram alert, content scan of flagged files, modes, audi
 - `trustme.ps1 install` detects # Changelog
 
 ## v0.7 (2026-11-30)
-- Shared core made explicit: one rule file (`plugin/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
+- Shared core made explicit: one rule file (`core/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
 - New `trustme.ps1 hook -Agent claude-code`: prints the hook config with the right path (writes nothing).
 - Honest compatibility matrix in `ARCHITECTURE.md`: only platforms with a test are listed as supported.
 - `REDTEAM.md` re-run and given a Limits section (own corpus, not an independent audit).
@@ -36,7 +36,7 @@ Live window, optional Telegram alert, content scan of flagged files, modes, audi
  and the generic route.
 - `tests/adapters.js`: smoke test for the generic adapter.
 ## v0.7 (2026-11-30)
-- Shared core made explicit: one rule file (`plugin/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
+- Shared core made explicit: one rule file (`core/rules.json`) -> one engine (`plugin/plugin.js`) used by every adapter. Adapters hold no rules.
 - New `trustme.ps1 hook -Agent claude-code`: prints the hook config with the right path (writes nothing).
 - Honest compatibility matrix in `ARCHITECTURE.md`: only platforms with a test are listed as supported.
 - `REDTEAM.md` re-run and given a Limits section (own corpus, not an independent audit).
