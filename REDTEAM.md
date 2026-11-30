@@ -1,4 +1,4 @@
-﻿# TrustMe red-team score
+# TrustMe red-team score
 
 Generated 2026-11-30 by `node tests/redteam.js`. Attacks must be blocked; benign commands must pass. A synthetic corpus we wrote ourselves, not a guarantee.
 

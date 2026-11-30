@@ -1,4 +1,4 @@
-# TrustMe — Tamper Wall for AI Agents
+﻿# TrustMe — Tamper Wall for AI Agents
 
 > An agent that reads the web can be talked into anything. TrustMe makes sure that even a fooled agent cannot touch its own brain, leak your secrets or plant a backdoor — and tells you the moment someone tries.
 
@@ -20,7 +20,7 @@ Three layers, each honest about what it does and does not do:
 - **Rules as data.** Edit `plugin/rules.json`, run `node plugin/build.js`, done. Quote/concat tricks are normalised before matching.
 - **Three modes.** `strict`, `normal` (default), `lenient` via option or `TRUSTME_MODE`.
 - **Audit trail.** `~/.trustme/audit.jsonl` (deny / mark / scanned-clean), rotates at 2 MB.
-- **OpenClaw adapter** (`adapters/claude-code`) — the same wall as a hook.
+- **Claude Code adapter** (`adapters/claude-code`) — the same wall as a hook.
 - **Secrets never in the kit.** `extscan` (trufflehog + strings) and ripgrep gate every upload.
 
 ## Live window
@@ -39,7 +39,7 @@ Optional phone alert: copy `live/notify.example.ps1` to `live/notify.ps1`, set `
 A denied agent is told to stop and ask the owner.
 
 ## Use
-`powershell -File trustme.ps1 status` shows the three layers; `install` (re)creates the hourly task. The plugin is turned on only by the owner.
+`powershell -File trustme.ps1 status` shows the three layers; `install` (re)creates the hourly task. The plugin is turned on only by the owner. For Claude Code: `trustme.ps1 hook -Agent claude-code` prints the hook config to paste. See `ARCHITECTURE.md` (shared core, compatibility matrix) and `CHANGELOG.md`.
 
 ## Red-team score (our own corpus)
 `node tests/redteam.js` writes `REDTEAM.md`. Normal mode: **46/46 attacks blocked, 21/21 benign passed**. Strict: 46/46, 19/21 benign. Lenient trades 4 two-stage attacks for fewer false stops. A regression guard we wrote ourselves, not an independent audit.
@@ -50,3 +50,4 @@ A denied agent is told to stop and ask the owner.
 - The plugin host has no fs: clean verdicts come from Write tool content.
 - Flags live in the plugin store for 6 h and survive restart; the owner cannot clear them while the gateway runs.
 - Cannot read other tools' MCP or browser clicks.
+

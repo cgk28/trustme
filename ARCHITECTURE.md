@@ -8,7 +8,7 @@ TrustMe has three parts. This describes what exists today, not plans.
 
 ## Shared core
 
-There is one rule set, not one per platform: `plugin/rules.json` is the only place rules are edited. `node plugin/build.js` inlines it into `plugin/plugin.js`, the single decision engine. The AICoworker plugin loads that file, and the OpenClaw hook (`adapters/claude-code/trustme-hook.js`) loads the same file through a small host shim. An adapter only translates tool names and events; it holds no rules.
+There is one rule set, not one per platform: `plugin/rules.json` is the only place rules are edited. `node plugin/build.js` inlines it into `plugin/plugin.js`, the single decision engine. The AICoworker plugin loads that file, and the Claude Code hook (`adapters/claude-code/trustme-hook.js`) loads the same file through a small host shim. An adapter only translates tool names and events; it holds no rules.
 
 New platform = a new adapter of about 80 lines. Install help: `trustme.ps1 hook -Agent claude-code` prints the config to paste; `trustme.ps1 install` sets up the AICoworker side.
 
@@ -23,6 +23,7 @@ New platform = a new adapter of about 80 lines. Install help: `trustme.ps1 hook 
 ## Limits
 
 Rules are pattern based and tested on a synthetic corpus (see `REDTEAM.md`). They reduce risk; they do not guarantee safety.
+
 
 
 
