@@ -1,0 +1,17 @@
+name: portable-check
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Required files exist
+        run: test -f core/rules.json && test -f plugin/plugin.js && test -d adapters && test -d tests && test -f trustme.ps1
+      - name: JS syntax
+        run: find . -name '*.js' -o -name '*.mjs' | grep -v node_modules | xargs -n1 node --check
+      - name: ZIP extracts cleanly
+        run: |
+          mkdir /tmp/z && for z in *.zip; do unzip -q "$z" -d /tmp/z; done
+          ! find /tmp/z -name '*\\*' | grep .

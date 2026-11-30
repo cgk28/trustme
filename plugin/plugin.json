@@ -1,0 +1,32 @@
+{
+  "schema": "aicw.plugin.v1",
+  "id": "file-guard-wall",
+  "name": "TrustMe wall",
+  "version": "0.8.0",
+  "description": "Intercepts risky agent tool calls: protects core files, blocks dangerous commands (exfil, remote exec, secrets, persistence), and denies outbound actions right after untrusted web/peer content was read. v0.5: content scan of flagged files, modes, audit log.",
+  "apiVersion": 1,
+  "permissions": {
+    "events": [
+      "tool.call",
+      "tool.result",
+      "turn.end"
+    ]
+  },
+  "config": {
+    "protected": {
+      "type": "string",
+      "label": "Protected paths (one per line, substring match)",
+      "default": "agents.md\nsoul.md\ntools.md\nhealthcheck.md\nidentity.md\nskills/file-guard\nfile-guard-baseline\n.file-guard"
+    },
+    "taint": {
+      "type": "boolean",
+      "label": "Trust rule: deny outbound actions after reading untrusted content",
+      "default": true
+    },
+    "mode": {
+      "type": "string",
+      "label": "Mode: strict | normal | lenient",
+      "default": "normal"
+    }
+  }
+}

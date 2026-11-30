@@ -1,4 +1,4 @@
-// TrustMe live window: tiny local server (127.0.0.1 only) that serves the terminal page + the plugin feed.
+﻿// TrustMe live window: tiny local server (127.0.0.1 only) that serves the terminal page + the plugin feed.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,7 +55,7 @@ setInterval(() => {
     const j = JSON.parse(fs.readFileSync(store, 'utf8'));
     const n = j.blocked || 0;
     if (seen >= 0 && n > seen && fs.existsSync(path.join(dir, 'notify.ps1'))) {
-      const msg = '⛔ TrustMe chặn ' + (n - seen) + ' hành động:\n' + (j.last || []).slice(-(n - seen)).join('\n');
+      const msg = 'â›” TrustMe cháº·n ' + (n - seen) + ' hÃ nh Ä‘á»™ng:\n' + (j.last || []).slice(-(n - seen)).join('\n');
       execFile('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(dir, 'notify.ps1')], { env: { ...process.env, TM_MSG: msg }, windowsHide: true }, () => {});
     }
     seen = n;
@@ -64,7 +64,7 @@ setInterval(() => {
 
 // ---- WATCH: executable files that appear or change while untrusted content is in play (the plugin cannot see child processes) ----
 const WS = path.join(os.homedir(), 'aicoworker', 'aicwgw', 'workspace-main');
-const RULES = (() => { try { const r = JSON.parse(fs.readFileSync(path.join(dir, '..', 'plugin', 'rules.json'), 'utf8')); const c = (a) => a.map((x) => new RegExp(x.p, x.f || '')); return { all: [...r.dangerous, ...r.taintSensitive, ...r.contentExtra].map((x) => ({ re: new RegExp(x.p, x.f || ''), why: x.why })), ext: new RegExp('\\.(' + r.executableExt.join('|') + ')$', 'i') }; } catch { return null; } })();
+const RULES = (() => { try { const r = JSON.parse(fs.readFileSync(path.join(dir, '..', 'core', 'rules.json'), 'utf8')); const c = (a) => a.map((x) => new RegExp(x.p, x.f || '')); return { all: [...r.dangerous, ...r.taintSensitive, ...r.contentExtra].map((x) => ({ re: new RegExp(x.p, x.f || ''), why: x.why })), ext: new RegExp('\\.(' + r.executableExt.join('|') + ')$', 'i') }; } catch { return null; } })();
 const fseen = new Map();
 const watchLog = [];
 let watchBase = false;

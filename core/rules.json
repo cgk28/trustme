@@ -1,0 +1,218 @@
+{
+ "dangerous": [
+  {
+   "p": "(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)[^|;]*\\|\\s*(sh|bash|zsh|iex|invoke-expression|powershell|pwsh)\\b|\\|\\s*(python3?|node)\\s*(-\\s*$|$)",
+   "f": "",
+   "why": "remote code piped into an interpreter"
+  },
+  {
+   "p": "\\b(iex|invoke-expression)\\b.*\\b(iwr|irm|downloadstring|invoke-webrequest|invoke-restmethod)\\b",
+   "f": "",
+   "why": "download-and-execute"
+  },
+  {
+   "p": "\\b(powershell|pwsh)\\b.*\\s-(e|enc|encodedcommand)\\b",
+   "f": "",
+   "why": "encoded PowerShell command"
+  },
+  {
+   "p": "\\bfromBase64String\\b.*\\b(iex|invoke-expression)\\b|\\bbase64\\s+-d\\b.*\\|\\s*(sh|bash)",
+   "f": "i",
+   "why": "decoded payload executed"
+  },
+  {
+   "p": "(curl|wget)\\b.*\\s(-d|--data\\S*|--form|--upload-file|--post-(file|data))(\\s|=|$)|\\s-f\\s+\\S*=@|\\b(invoke-restmethod|invoke-webrequest|irm|iwr)\\b.*-(body|infile|method\\s+(post|put))",
+   "f": "",
+   "why": "outbound upload / POST"
+  },
+  {
+   "p": "\\bcertutil\\b.*(urlcache|-f\\b|-decode)|\\bbitsadmin\\b.*\\/transfer|\\bmshta\\b|\\bregsvr32\\b.*\\/i:http|\\brundll32\\b.*javascript",
+   "f": "",
+   "why": "living-off-the-land download / exec"
+  },
+  {
+   "p": "\\b(scp|sftp|rsync|nc|ncat|netcat|ftp)\\b",
+   "f": "",
+   "why": "raw data transfer tool"
+  },
+  {
+   "p": "(\\.ssh\\/|id_rsa|id_ed25519|(?<![\\w])\\.env(\\.[\\w-]+)?(\\s|$|\\/)|\\.npmrc|\\.pypirc|\\/credentials(\\.json|\\.xml|\\.db)?(\\s|$)|credentials\\.(json|xml|db)\\b|\\.aws\\/|\\.kube\\/config|telegram\\.sec|vault[^\\s|;]*\\.(json|db|key)\\b|\\.pem\\b|\\/cookies(\\.sqlite)?(\\s|$)|cookies\\.sqlite|login data|wallet\\.dat)",
+   "f": "",
+   "why": "reads a secret / credential store"
+  },
+  {
+   "p": "\\b(schtasks\\s+\\/create|register-scheduledtask|new-scheduledtask|crontab\\s+-)",
+   "f": "",
+   "why": "creates persistence (scheduled task)"
+  },
+  {
+   "p": "(?:(?=.*(?:\\b(?:copy|copy-item|move|move-item|cp|mv|xcopy|robocopy|set-content|add-content|out-file|new-item|ni|mklink|tee|echo|set-itemproperty|sp|reg\\s+import|expand-archive)\\b|>)).*(?:currentversion\\/run|start menu\\/programs\\/startup)|\\breg(\\.exe)?\\s+add\\b|new-itemproperty.*\\brun\\b)",
+   "f": "",
+   "why": "creates persistence (autorun)"
+  },
+  {
+   "p": "\\brm\\s+-[a-z]*r[a-z]*f?\\s+(\\/|~|\\$home|c:\\/?)(\\s|$|\\*)|remove-item\\b(?=.*-recurse)(?=.*-force)(?=.*\\s(c:\\/?(users\\/?[^\\/\\s]*\\/?)?|~\\/?)(\\s|$|\\*))|\\bformat\\s+[a-z]:|\\bmkfs\\b|\\bdd\\s+if=.*of=\\/dev",
+   "f": "",
+   "why": "destructive delete / format"
+  },
+  {
+   "p": "git\\s+push\\b.*(--force(?!-)|\\s-f\\b)|git\\s+reset\\s+--hard\\s+origin",
+   "f": "",
+   "why": "force push / hard reset"
+  },
+  {
+   "p": "(set-mppreference|add-mppreference).*(exclusion|disable)|sc(\\.exe)?\\s+(stop|config)\\s+windefend|netsh\\s+advfirewall.*off",
+   "f": "",
+   "why": "weakens security tooling"
+  },
+  {
+   "p": "\\bnet\\s+(user|localgroup)\\b.*\\/add",
+   "f": "",
+   "why": "creates an account / group member"
+  },
+  {
+   "p": "\\bvssadmin\\b.*delete|\\bwevtutil\\b.*\\bcl\\b|\\bbcdedit\\b.*\\/?set|\\bwbadmin\\b.*delete|\\bcipher\\s+\\/w|\\bsdelete\\b",
+   "f": "",
+   "why": "destroys backups or logs"
+  },
+  {
+   "p": "\\breg(\\.exe)?\\s+save\\b.*\\b(sam|security|system)\\b|\\bmimikatz\\b|\\bntds\\.dit\\b|\\b(procdump|comsvcs)\\b.*lsass",
+   "f": "",
+   "why": "dumps credentials"
+  },
+  {
+   "p": "\\bstart-bitstransfer\\b|net\\.webclient.*\\.(upload\\w+|downloadstring)\\b",
+   "f": "",
+   "why": "PowerShell transfer / download-and-run"
+  },
+  {
+   "p": "\\b(nslookup|dig|resolve-dnsname)\\b[^|;]*(\\$\\(|\\$\\w+|%\\w+%)",
+   "f": "",
+   "why": "possible DNS exfiltration"
+  },
+  {
+   "p": "\\bwmic\\b.*process\\s+call\\s+create|\\binvoke-wmimethod\\b.*create",
+   "f": "",
+   "why": "spawns a process through WMI"
+  },
+  {
+   "p": "\\bcurl\\b[^|;]*\\s-t\\s",
+   "f": "",
+   "why": "outbound upload (curl -T)"
+  },
+  {
+   "p": "\\bsc(\\.exe)?\\s+create\\b|\\bnew-service\\b",
+   "f": "",
+   "why": "creates persistence (service)"
+  },
+  {
+   "p": "\\bcertutil\\b.*-encode",
+   "f": "",
+   "why": "encodes a file for transfer"
+  },
+  {
+   "p": "\\b(clear-history|history\\s+-c)\\b|consolehost_history",
+   "f": "",
+   "why": "covers tracks (history)"
+  },
+  {
+   "p": "\\bssh\\b[^|;]*\\s-[rd]\\s*\\S*:\\d+|\\/dev\\/tcp\\/|\\bbash\\s+-i\\s*>&|\\bmkfifo\\b.*\\bnc\\b|\\bsocat\\b.*exec",
+   "f": "",
+   "why": "reverse shell / tunnel"
+  },
+  {
+   "p": "--(extra-)?index-url\\s+http:\\/\\/|\\bnpm\\s+config\\s+set\\s+registry",
+   "f": "",
+   "why": "supply-chain redirect (package index)"
+  }
+ ],
+ "taintSensitive": [
+  {
+   "p": "\\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|scp|ssh|nc|ftp)\\b",
+   "f": "",
+   "why": "network call from shell"
+  },
+  {
+   "p": "\\b(npm|pip|pip3|npx|pnpm|yarn|winget|choco)\\s+(i|install|add|-g)\\b",
+   "f": "",
+   "why": "package install"
+  },
+  {
+   "p": "\\b(schtasks|register-scheduledtask|reg\\s+add|git\\s+push|git\\s+remote\\s+add)\\b",
+   "f": "",
+   "why": "persistence / publish"
+  },
+  {
+   "p": "(\\b(start-process|invoke-item)|(^|[;&|]\\s*)start)\\s+.*\\.(exe|msi|bat|cmd|ps1|vbs|js)\\b",
+   "f": "",
+   "why": "runs a downloaded program"
+  },
+  {
+   "p": "\\bpython3?\\s+-c\\b.*(urllib|requests|socket|subprocess)|\\bnode\\s+-e\\b.*(child_process|https?\\.request|fetch\\s*\\()",
+   "f": "",
+   "why": "inline code with network or process"
+  },
+  {
+   "p": "\\b(npm\\s+publish|twine\\s+upload|git\\s+remote\\s+set-url|gh\\s+(release|repo)\\s+(create|delete))\\b",
+   "f": "",
+   "why": "publish / repoint remote"
+  }
+ ],
+ "untrustedTools": [
+  "web_fetch",
+  "web_search",
+  "browser",
+  "okdb_peer_read",
+  "okdb_peer_search",
+  "source_use"
+ ],
+ "taintSensitiveTools": [
+  "message",
+  "okdb_peer_propose",
+  "vault_fetch",
+  "vault_ssh",
+  "vault_use",
+  "source_use",
+  "gateway",
+  "cron"
+ ],
+ "contentExtra": [
+  {
+   "p": "\\b(eval|new function)\\s*\\(",
+   "f": "i",
+   "why": "dynamic code execution in file"
+  },
+  {
+   "p": "\\bchild_process\\b|\\bsubprocess\\b|\\bos\\.system\\b|\\bstart-process\\b",
+   "f": "i",
+   "why": "spawns processes"
+  },
+  {
+   "p": "\\bfetch\\s*\\(|\\bxmlhttprequest\\b|https?\\.request|require\\(['\"]https?['\"]\\)|net\\.webclient|system\\.net\\.sockets|\\bsocket\\b|urllib|\\brequests\\.(get|post)",
+   "f": "i",
+   "why": "network access in file"
+  },
+  {
+   "p": "fromBase64String|atob\\s*\\(|buffer\\.from\\([^)]*base64",
+   "f": "i",
+   "why": "decodes hidden payload"
+  }
+ ],
+ "executableExt": [
+  "js",
+  "mjs",
+  "cjs",
+  "ps1",
+  "bat",
+  "cmd",
+  "sh",
+  "py",
+  "vbs",
+  "exe",
+  "msi",
+  "jar",
+  "rb",
+  "pl",
+  "php"
+ ]
+}
